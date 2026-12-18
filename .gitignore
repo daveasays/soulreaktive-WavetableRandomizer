@@ -2,3 +2,5 @@ node_modules/
 dist/
 *.ablx
 .env
+vendor/
+.DS_Store
