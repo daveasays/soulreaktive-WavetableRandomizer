@@ -63,13 +63,16 @@ export function activate(activation: ActivationContext) {
       return;
     }
 
-    const parsed = JSON.parse(result) as { intensity: number | null };
-    if (parsed.intensity === null) {
+    // null = Annuler ; tout autre retour invalide du dialogue annule aussi, au lieu de planter
+    let intensity: number;
+    try {
+      const parsed = JSON.parse(result) as { intensity?: unknown };
+      if (typeof parsed?.intensity !== "number" || !Number.isFinite(parsed.intensity)) throw new Error();
+      intensity = Math.min(1, Math.max(0, parsed.intensity));
+    } catch {
       console.log("[Wavetable Randomizer] Annulé.");
       return;
     }
-
-    const intensity = parsed.intensity;
 
     for (const device of wavetableDevices) {
       const allParams = device.parameters;
